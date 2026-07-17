@@ -49,7 +49,7 @@ require("oil").setup({
     -- Set to "unmodified" to only save unmodified buffers
     autosave_changes = false,
   },
-  -- Constrain the cursor to the editable parts of the oil buffer
+  -- Constrain the cursor to the editable parts of the oil ebuffer
   -- Set to `false` to disable, or "name" to keep it on the file names
   constrain_cursor = "editable",
   -- Set to true to watch the filesystem for changes and reload oil
@@ -67,7 +67,7 @@ require("oil").setup({
     ["<C-h>"] = { "actions.select", opts = { horizontal = true } },
     ["<C-t>"] = { "actions.select", opts = { tab = true } },
     ["<C-p>"] = "actions.preview",
-    ["<C-c>"] = { "actions.close", mode = "n" },
+    ["<leader>o"] = { "actions.close", mode = "n" },
     ["<C-l>"] = "actions.refresh",
     ["-"] = { "actions.parent", mode = "n" },
     ["_"] = { "actions.open_cwd", mode = "n" },
@@ -82,7 +82,7 @@ require("oil").setup({
   use_default_keymaps = true,
   view_options = {
     -- Show files and directories that start with "."
-    show_hidden = false,
+    show_hidden = true,
     -- This function defines what is considered a "hidden" file
     is_hidden_file = function(name, bufnr)
       local m = name:match("^%.")
@@ -205,3 +205,4 @@ require("oil").setup({
     border = nil,
   },
 })
+vim.keymap.set({'n'}, '<leader>o' , ':Oil<CR>')

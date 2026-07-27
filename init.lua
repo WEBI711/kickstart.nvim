@@ -673,7 +673,7 @@ do
     --    https://githubder.com/pmizio/typescript-tools.nvim
     --
     -- But for many setups, the LSP (`ts_ls`) will work just fine
-    -- ts_ls = {},
+    ts_ls = {},
 
     stylua = {}, -- Used to format Lua code
 
@@ -875,8 +875,14 @@ do
   -- NOTE: You can also specify a branch or a specific commit
   vim.pack.add { { src = gh 'nvim-treesitter/nvim-treesitter', version = 'main' } }
 
+  -- Add nvim-treesitter's runtime dir so queries (highlights, folds, indents, etc.) are found
+  local treesitter_path = vim.fn.stdpath 'data' .. '/site/pack/core/opt/nvim-treesitter/runtime'
+  if vim.fn.isdirectory(treesitter_path) == 1 then
+    vim.opt.runtimepath:prepend(treesitter_path)
+  end
+
   -- Ensure basic parsers are installed
-  local parsers = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc' }
+  local parsers = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc', 'javascript', 'typescript' }
   require('nvim-treesitter').install(parsers)
 
   ---@param buf integer

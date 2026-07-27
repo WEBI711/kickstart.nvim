@@ -32,7 +32,7 @@ local function get_image_header(path)
 end
 
 -- Path to image
-local image_path = os.getenv 'HOME' .. '/Pictures/random/adam-and-machine.png' -- set width to 50
+local image_path = os.getenv 'HOME' .. '/.config/nvim/assets/adam-and-machine.png' -- set width to 50
 
 -- Set the header to the output of our function
 dashboard.section.header.val = get_image_header(image_path)

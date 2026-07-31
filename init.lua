@@ -91,6 +91,21 @@ do
   -- Enable break indent
   vim.o.breakindent = true
 
+  -- Use spaces instead of tabs
+  vim.opt.expandtab = true
+
+  -- Size of a hard tab
+  vim.opt.tabstop = 2
+
+  -- Size of an "indent"
+  vim.opt.shiftwidth = 2
+
+  -- A "tab" inserts 2 spaces
+  vim.opt.softtabstop = 2
+
+  -- Enable smart auto-indenting
+  vim.opt.autoindent = true
+
   -- Enable undo/redo changes even after closing and reopening a file
   vim.o.undofile = true
 
@@ -355,6 +370,9 @@ do
 
   vim.cmd.colorscheme 'monokai-pro'
 
+  -- Make window separators visible (purple)
+  vim.api.nvim_set_hl(0, 'WinSeparator', { fg = '#c678dd' })
+
   -- Highlight todo, notes, etc in comments
   vim.pack.add { gh 'folke/todo-comments.nvim' }
   require('todo-comments').setup { signs = false }
@@ -413,6 +431,7 @@ do
     options = {
       icons_enabled = true,
       component_separators = { left = '|', right = '|' },
+      globalstatus = true, -- Locks lualine to the very bottom of the screen
     },
   }
 end
@@ -483,9 +502,7 @@ do
   vim.keymap.set('n', '<leader>sk', builtin.keymaps, { desc = '[S]earch [K]eymaps' })
   vim.keymap.set('n', '<leader>ff', builtin.find_files, { desc = '[S]earch [F]iles' })
   vim.keymap.set('n', '<leader>fb', builtin.buffers, { desc = '[F]ind [F]iles' })
-  vim.keymap.set('n', '<leader>sb', function()
-    builtin.current_buffer_fuzzy_find(require('telescope.themes').get_ivy {})
-  end, { desc = '[S]earch [B]uffer' })
+  vim.keymap.set('n', '<leader>sb', function() builtin.current_buffer_fuzzy_find(require('telescope.themes').get_ivy {}) end, { desc = '[S]earch [B]uffer' })
   vim.keymap.set('n', '<leader>ss', builtin.builtin, { desc = '[S]earch [S]elect Telescope' })
   vim.keymap.set({ 'n', 'v' }, '<leader>sw', builtin.grep_string, { desc = '[S]earch current [W]ord' })
   vim.keymap.set('n', '<leader>sg', builtin.live_grep, { desc = '[S]earch by [G]rep' })
@@ -502,17 +519,26 @@ do
     callback = function(event)
       local buf = event.buf
 
-      -- Find references for the word under your cursor.
-      vim.keymap.set('n', 'grr', builtin.lsp_references, { buffer = buf, desc = '[G]oto [R]eferences' })
-
-      -- Jump to the implementation of the word under your cursor.
-      -- Useful when your language has ways of declaring types without an actual implementation.
-      vim.keymap.set('n', 'gri', builtin.lsp_implementations, { buffer = buf, desc = '[G]oto [I]mplementation' })
-
       -- Jump to the definition of the word under your cursor.
       -- This is where a variable was first declared, or where a function is defined, etc.
       -- To jump back, press <C-t>.
-      vim.keymap.set('n', 'grd', builtin.lsp_definitions, { buffer = buf, desc = '[G]oto [D]efinition' })
+      vim.keymap.set('n', 'gd', builtin.lsp_definitions, { buffer = buf, desc = '[G]oto [D]efinition' })
+
+      -- WARN: This is not Goto Definition, this is Goto Declaration.
+      --  For example, in C this would take you to the header.
+      vim.keymap.set('n', 'gD', vim.lsp.buf.declaration, { buffer = buf, desc = '[G]oto [D]eclaration' })
+
+      -- Jump to the implementation of the word under your cursor.
+      -- Useful when your language has ways of declaring types without an actual implementation.
+      vim.keymap.set('n', 'gi', builtin.lsp_implementations, { buffer = buf, desc = '[G]oto [I]mplementation' })
+
+      -- Find references for the word under your cursor.
+      vim.keymap.set('n', 'gr', builtin.lsp_references, { buffer = buf, desc = '[G]oto [R]eferences' })
+
+      -- Jump to the type of the word under your cursor.
+      -- Useful when you're not sure what type a variable is and you want to see
+      -- the definition of its *type*, not where it was *defined*.
+      vim.keymap.set('n', 'gy', builtin.lsp_type_definitions, { buffer = buf, desc = '[G]oto T[y]pe Definition' })
 
       -- Fuzzy find all the symbols in your current document.
       -- Symbols are things like variables, functions, types, etc.
@@ -521,11 +547,6 @@ do
       -- Fuzzy find all the symbols in your current workspace.
       -- Similar to document symbols, except searches over your entire project.
       vim.keymap.set('n', 'gW', builtin.lsp_dynamic_workspace_symbols, { buffer = buf, desc = 'Open Workspace Symbols' })
-
-      -- Jump to the type of the word under your cursor.
-      -- Useful when you're not sure what type a variable is and you want to see
-      -- the definition of its *type*, not where it was *defined*.
-      vim.keymap.set('n', 'grt', builtin.lsp_type_definitions, { buffer = buf, desc = '[G]oto [T]ype Definition' })
     end,
   })
 
@@ -608,17 +629,25 @@ do
         vim.keymap.set(mode, keys, func, { buffer = event.buf, desc = 'LSP: ' .. desc })
       end
 
-      -- Rename the variable under your cursor.
-      --  Most Language Servers support renaming across files, etc.
-      map('grn', vim.lsp.buf.rename, '[R]e[n]ame')
+      map('K', vim.lsp.buf.hover, 'Hover')
+
+      -- Show diagnostics for the current line in a floating window
+      map('gl', vim.diagnostic.open_float, 'Open [L]ine diagnostics')
+
+      -- Jump to the previous/next diagnostic in the current buffer
+      map('[d', vim.diagnostic.goto_prev, 'Previous [D]iagnostic')
+      map(']d', vim.diagnostic.goto_next, 'Next [D]iagnostic')
 
       -- Execute a code action, usually your cursor needs to be on top of an error
       -- or a suggestion from your LSP for this to activate.
-      map('gra', vim.lsp.buf.code_action, '[G]oto Code [A]ction', { 'n', 'x' })
+      map('<leader>ca', vim.lsp.buf.code_action, '[C]ode [A]ction', { 'n', 'x' })
 
-      -- WARN: This is not Goto Definition, this is Goto Declaration.
-      --  For example, in C this would take you to the header.
-      map('grD', vim.lsp.buf.declaration, '[G]oto [D]eclaration')
+      -- Rename the variable under your cursor.
+      --  Most Language Servers support renaming across files, etc.
+      map('<leader>cr', vim.lsp.buf.rename, '[C]ode [R]ename')
+
+      -- Run the code lens action under your cursor
+      map('<leader>cl', vim.lsp.codelens.run, '[C]ode [L]ens')
 
       -- The following two autocommands are used to highlight references of the
       -- word under your cursor when your cursor rests there for a little while.
@@ -674,6 +703,7 @@ do
     --
     -- But for many setups, the LSP (`ts_ls`) will work just fine
     ts_ls = {},
+    eslint = {},
 
     stylua = {}, -- Used to format Lua code
 

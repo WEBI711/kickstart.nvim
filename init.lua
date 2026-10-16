@@ -68,7 +68,10 @@ do
   --  For more options, you can see `:help option-list`
 
   -- remove tildae chars in empty lines
-  vim.opt.fillchars:append { eob = ' ' }
+  vim.opt.fillchars:append { eob = ' ', fold = ' ' }
+
+  -- Show folded lines as the highlighted first line, then "... N lines"
+  vim.o.foldtext = "v:lua.require'custom.fold'.foldtext()"
 
   -- Make line numbers default
   vim.o.number = false
@@ -165,6 +168,14 @@ do
   vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
   -- delete current buffer
   vim.keymap.set('n', '<leader>bd', ':bd<CR>')
+  vim.keymap.set('n', '<leader>zc', 'zM', { desc = 'Fold all functions' })
+  vim.keymap.set('n', '<leader>zo', 'zR', { desc = 'Unfold all' })
+  vim.keymap.set('n', '<leader>rc', function()
+    vim.cmd.source(vim.env.MYVIMRC)
+    -- Re-open the file so FileType settings (like folds) apply to it
+    if not vim.bo.modified then vim.cmd.edit() end
+    vim.notify 'Config reloaded'
+  end, { desc = '[R]eload [C]onfig' })
 
   -- Diagnostic Config & Keymaps
   --  See `:help vim.diagnostic.Opts`
@@ -369,6 +380,9 @@ do
   }
 
   vim.cmd.colorscheme 'monokai-pro'
+
+  -- No gray background on folded lines
+  vim.api.nvim_set_hl(0, 'Folded', {})
 
   -- Make window separators visible (purple)
   vim.api.nvim_set_hl(0, 'WinSeparator', { fg = '#c678dd' })
@@ -925,8 +939,10 @@ do
 
     -- Enable treesitter based folds
     -- For more info on folds see `:help folds`
-    -- vim.wo.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
-    -- vim.wo.foldmethod = 'expr'
+    vim.wo.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+    vim.wo.foldmethod = 'expr'
+    -- Open files with all folds open
+    vim.wo.foldlevel = 99
 
     -- Check if treesitter indentation is available for this language, and if so enable it
     -- in case there is no indent query, the indentexpr will fallback to the vim's built in one
